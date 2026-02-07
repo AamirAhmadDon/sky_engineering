@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Organization Chart - Sky Teams Portal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1>Organization Chart</h1>
+        <p class="text-muted">Visual representation of organizational structure</p>
+    </div>
+</div>
+
+{% for department in departments %}
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0">{{ department.name }}</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for team in department.teams.all %}
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="org-node">
+                    <h6 class="text-primary">{{ team.name }}</h6>
+                    <p class="small mb-2">
+                        {% if team.manager %}
+                            <strong>Manager:</strong> {{ team.manager.first_name }} {{ team.manager.last_name }}
+                        {% else %}
+                            <em class="text-muted">No manager assigned</em>
+                        {% endif %}
+                    </p>
+                    <p class="small">
+                        <strong>Members:</strong> {{ team.members.count }}
+                    </p>
+                    <span class="badge bg-primary mb-2">{{ team.get_lifecycle_status_display }}</span>
+                    <br>
+                    <a href="{% url 'team_detail' team.id %}" class="btn btn-sm btn-outline-primary mt-2">
+                        View Team
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <p class="text-muted">No teams in this department.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="alert alert-info">
+    <h4 class="alert-heading">No departments found</h4>
+    <p>There are no departments in the system yet.</p>
+</div>
+{% endfor %}
+
+<div class="alert alert-info mt-4">
+    <h5 class="alert-heading">Organization Structure Summary</h5>
+    <ul class="mb-0">
+        <li><strong>Total Departments:</strong> {{ departments|length }}</li>
+        <li><strong>Total Teams:</strong> {{ teams|length }}</li>
+        <li>
+            <strong>Active Teams:</strong> 
+            {% with active_count=teams|dictsort:"lifecycle_status"|length %}
+                {{ active_count }}
+            {% endwith %}
+        </li>
+    </ul>
+</div>
+{% endblock %}

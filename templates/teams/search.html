@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Search - Sky Teams Portal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1>Search</h1>
+        <p class="text-muted">Find teams, departments, and managers</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8 mx-auto">
+        <form method="get" class="card p-4">
+            <div class="row mb-3">
+                <div class="col-md-8">
+                    <label for="id_query" class="form-label">Search Query</label>
+                    {{ form.query }}
+                </div>
+                <div class="col-md-4">
+                    <label for="id_filter_by" class="form-label">Filter By</label>
+                    {{ form.filter_by }}
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Search</button>
+        </form>
+    </div>
+</div>
+
+{% if form.cleaned_data.get|default:False %}
+<div class="row">
+    <div class="col-12">
+        <p class="text-muted">
+            Found {{ total_results }} result{{ total_results|pluralize }} for 
+            <strong>"{{ form.cleaned_data.query }}"</strong>
+        </p>
+    </div>
+</div>
+
+{% if results.teams %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h3>Teams ({{ results.teams|length }})</h3>
+        <div class="list-group">
+            {% for team in results.teams %}
+            <a href="{% url 'team_detail' team.id %}" class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">{{ team.name }}</h5>
+                    <span class="badge bg-primary">{{ team.lifecycle_status }}</span>
+                </div>
+                <p class="mb-1 text-muted">{{ team.description|truncatewords:20 }}</p>
+                <small class="text-muted">{{ team.department.name }} • {{ team.members.count }} members</small>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if results.departments %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h3>Departments ({{ results.departments|length }})</h3>
+        <div class="list-group">
+            {% for dept in results.departments %}
+            <a href="{% url 'department_detail' dept.id %}" class="list-group-item list-group-item-action">
+                <h5 class="mb-1">{{ dept.name }}</h5>
+                <p class="mb-0 text-muted">{{ dept.description|truncatewords:20 }}</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if results.managers %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h3>Managers ({{ results.managers|length }})</h3>
+        <div class="list-group">
+            {% for manager in results.managers %}
+            <div class="list-group-item">
+                <div class="d-flex w-100 justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1">{{ manager.get_full_name }}</h5>
+                        <p class="mb-1 text-muted">{{ manager.get_role_display }}</p>
+                        <small>{{ manager.email }}</small>
+                    </div>
+                    {% if manager.managed_teams.all.count > 0 %}
+                    <div class="text-end">
+                        <strong>{{ manager.managed_teams.all.count }}</strong> team{{ manager.managed_teams.all.count|pluralize }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if total_results == 0 %}
+<div class="alert alert-info">
+    <h4 class="alert-heading">No Results</h4>
+    <p>No teams, departments, or managers found matching your search criteria.</p>
+</div>
+{% endif %}
+
+{% else %}
+<div class="alert alert-info">
+    <h4 class="alert-heading">Start Searching</h4>
+    <p>Enter a search query and select a filter type to find teams, departments, and managers.</p>
+</div>
+{% endif %}
+{% endblock %}

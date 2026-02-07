@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}View Suggestions - Sky Teams Portal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1>{{ team.name }} - Suggestions</h1>
+        <p class="text-muted"><a href="{% url 'team_detail' team.id %}">← Back to team</a></p>
+    </div>
+</div>
+
+{% if suggestions %}
+<div class="row">
+    {% for suggestion in suggestions %}
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title">{{ suggestion.field_name }}</h5>
+                    {% if suggestion.status == 'pending' %}
+                    <span class="badge bg-warning">Pending</span>
+                    {% elif suggestion.status == 'approved' %}
+                    <span class="badge bg-success">Approved</span>
+                    {% else %}
+                    <span class="badge bg-danger">Rejected</span>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted">
+                        <strong>Suggested by:</strong> {{ suggestion.suggested_by.get_full_name }}<br>
+                        <strong>Date:</strong> {{ suggestion.created_at|date:"M d, Y" }}
+                    </small>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Current Value:</strong>
+                    <p class="bg-light p-2 rounded">{{ suggestion.old_value }}</p>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Proposed Value:</strong>
+                    <p class="bg-light p-2 rounded">{{ suggestion.new_value }}</p>
+                </div>
+                
+                {% if suggestion.status == 'pending' %}
+                <div class="d-grid gap-2">
+                    <a href="{% url 'approve_suggestion' suggestion.id %}" class="btn btn-success">Approve</a>
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" 
+                            data-bs-target="#rejectModal{{ suggestion.id }}">
+                        Reject
+                    </button>
+                </div>
+                {% elif suggestion.status == 'rejected' %}
+                <div class="alert alert-danger">
+                    <strong>Rejection Reason:</strong> {{ suggestion.rejection_reason }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    <h4 class="alert-heading">No Suggestions</h4>
+    <p>There are no suggestions for this team yet.</p>
+</div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-12">
+        <a href="{% url 'team_detail' team.id %}" class="btn btn-secondary">Back to Team</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Edit Team - Sky Teams Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body p-5">
+                <h2 class="card-title mb-4">Edit Team: {{ team.name }}</h2>
+                
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.name.id_for_label }}" class="form-label">Team Name</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}<small class="text-danger">{{ form.name.errors.0 }}</small>{% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}<small class="text-danger">{{ form.description.errors.0 }}</small>{% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.department.id_for_label }}" class="form-label">Department</label>
+                            {{ form.department }}
+                            {% if form.department.errors %}<small class="text-danger">{{ form.department.errors.0 }}</small>{% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.manager.id_for_label }}" class="form-label">Manager</label>
+                            {{ form.manager }}
+                            {% if form.manager.errors %}<small class="text-danger">{{ form.manager.errors.0 }}</small>{% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.slack_channel.id_for_label }}" class="form-label">Slack Channel</label>
+                        {{ form.slack_channel }}
+                        {% if form.slack_channel.errors %}<small class="text-danger">{{ form.slack_channel.errors.0 }}</small>{% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.teams_channel.id_for_label }}" class="form-label">Microsoft Teams Channel</label>
+                        {{ form.teams_channel }}
+                        {% if form.teams_channel.errors %}<small class="text-danger">{{ form.teams_channel.errors.0 }}</small>{% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.email.id_for_label }}" class="form-label">Team Email</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}<small class="text-danger">{{ form.email.errors.0 }}</small>{% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.repository_url.id_for_label }}" class="form-label">Repository URL</label>
+                        {{ form.repository_url }}
+                        {% if form.repository_url.errors %}<small class="text-danger">{{ form.repository_url.errors.0 }}</small>{% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.lifecycle_status.id_for_label }}" class="form-label">Lifecycle Status</label>
+                        {{ form.lifecycle_status }}
+                        {% if form.lifecycle_status.errors %}<small class="text-danger">{{ form.lifecycle_status.errors.0 }}</small>{% endif %}
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'team_detail' team.id %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Sky Teams Portal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1>Welcome, {{ user.first_name }}!</h1>
+        <p class="text-muted">{{ user.get_role_display }} Dashboard</p>
+    </div>
+</div>
+
+{% if user.is_engineer %}
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Active Teams</h5>
+                <h2 class="text-primary">{{ teams_count }}</h2>
+                <p class="card-text text-muted">Engineering teams</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Departments</h5>
+                <h2 class="text-primary">{{ departments_count }}</h2>
+                <p class="card-text text-muted">Across the organization</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Your Teams</h5>
+                <h2 class="text-primary">{{ user_teams.count }}</h2>
+                <p class="card-text text-muted">Member of</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <h3>Your Teams</h3>
+        {% if user_teams %}
+        <div class="list-group">
+            {% for team in user_teams %}
+            <a href="{% url 'team_detail' team.id %}" class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">{{ team.name }}</h5>
+                    <span class="badge bg-primary">{{ team.lifecycle_status }}</span>
+                </div>
+                <p class="mb-1">{{ team.description|truncatewords:20 }}</p>
+                <small class="text-muted">{{ team.department.name }} • {{ team.members.count }} members</small>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">You are not a member of any teams yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% elif user.is_team_leader %}
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Your Teams</h5>
+                <h2 class="text-primary">{{ managed_teams.count }}</h2>
+                <p class="card-text text-muted">Teams under your management</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Pending Suggestions</h5>
+                <h2 class="text-warning">{{ pending_suggestions }}</h2>
+                <p class="card-text text-muted">Awaiting review</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <h3>Your Teams</h3>
+        {% if managed_teams %}
+        <div class="list-group">
+            {% for team in managed_teams %}
+            <a href="{% url 'team_detail' team.id %}" class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">{{ team.name }}</h5>
+                    <span class="badge bg-primary">{{ team.lifecycle_status }}</span>
+                </div>
+                <p class="mb-1">{{ team.description|truncatewords:20 }}</p>
+                <small class="text-muted">{{ team.department.name }} • {{ team.members.count }} members</small>
+                <a href="{% url 'view_suggestions' team.id %}" class="btn btn-sm btn-outline-secondary ms-2">View Suggestions</a>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">You are not managing any teams yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% elif user.is_department_leader %}
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Your Departments</h5>
+                <h2 class="text-primary">{{ departments.count }}</h2>
+                <p class="card-text text-muted">Departments you lead</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Teams in Your Departments</h5>
+                <h2 class="text-primary">{{ total_teams }}</h2>
+                <p class="card-text text-muted">Across all your departments</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <h3>Your Departments</h3>
+        {% if departments %}
+        <div class="list-group">
+            {% for dept in departments %}
+            <a href="{% url 'department_detail' dept.id %}" class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">{{ dept.name }}</h5>
+                </div>
+                <p class="mb-1">{{ dept.description|truncatewords:20 }}</p>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">You are not leading any departments yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% elif user.is_senior_manager %}
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Total Departments</h5>
+                <h2 class="text-primary">{{ total_departments }}</h2>
+                <p class="card-text text-muted">Across the organization</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Total Teams</h5>
+                <h2 class="text-primary">{{ total_teams }}</h2>
+                <p class="card-text text-muted">All engineering teams</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="card-title">Total Members</h5>
+                <h2 class="text-primary">{{ total_members }}</h2>
+                <p class="card-text text-muted">Active users in system</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <a href="{% url 'org_chart' %}" class="btn btn-primary btn-lg w-100">View Organization Chart</a>
+    </div>
+    <div class="col-md-6">
+        <a href="{% url 'team_list' %}" class="btn btn-secondary btn-lg w-100">View All Teams</a>
+    </div>
+</div>
+
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-12">
+        <hr>
+        <a href="{% url 'search' %}" class="btn btn-outline-primary">Search Teams & Departments</a>
+        <a href="{% url 'org_chart' %}" class="btn btn-outline-primary">View Organization Chart</a>
+    </div>
+</div>
+{% endblock %}

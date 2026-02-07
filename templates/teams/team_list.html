@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Teams - Sky Teams Portal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1>Engineering Teams</h1>
+        <p class="text-muted">Browse all teams in the organization</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6 mb-2">
+        <form method="get" class="input-group">
+            <input type="text" name="q" class="form-control" placeholder="Search teams..." value="{{ search_query }}">
+            <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+    </div>
+    <div class="col-md-3 mb-2">
+        <select name="department" class="form-select" onchange="document.location = '/teams/?department=' + this.value;">
+            <option value="">All Departments</option>
+            {% for dept in departments %}
+            <option value="{{ dept.id }}" {% if dept.id|stringformat:"s" == selected_department %}selected{% endif %}>
+                {{ dept.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3 mb-2">
+        <select name="status" class="form-select" onchange="document.location = '/teams/?status=' + this.value;">
+            <option value="">All Status</option>
+            <option value="active" {% if selected_status == "active" %}selected{% endif %}>Active</option>
+            <option value="disbanded" {% if selected_status == "disbanded" %}selected{% endif %}>Disbanded</option>
+            <option value="merged" {% if selected_status == "merged" %}selected{% endif %}>Merged</option>
+            <option value="reformed" {% if selected_status == "reformed" %}selected{% endif %}>Reformed</option>
+        </select>
+    </div>
+</div>
+
+{% if teams %}
+<div class="row">
+    {% for team in teams %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card searchable-item">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title mb-0">{{ team.name }}</h5>
+                    <span class="badge bg-primary">{{ team.get_lifecycle_status_display }}</span>
+                </div>
+                
+                <p class="card-text text-muted small">{{ team.department.name }}</p>
+                
+                <p class="card-text">{{ team.description|truncatewords:15 }}</p>
+                
+                <div class="mb-3">
+                    <small class="text-muted">
+                        <strong>Manager:</strong> {% if team.manager %}{{ team.manager.get_full_name }}{% else %}Unassigned{% endif %}<br>
+                        <strong>Members:</strong> {{ team.get_members_count }}<br>
+                        <strong>Channel:</strong> {{ team.slack_channel|default:"Not specified" }}
+                    </small>
+                </div>
+                
+                <a href="{% url 'team_detail' team.id %}" class="btn btn-primary btn-sm w-100">View Details</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    <h4 class="alert-heading">No teams found</h4>
+    <p>Try adjusting your search or filters.</p>
+</div>
+{% endif %}
+
+{% endblock %}

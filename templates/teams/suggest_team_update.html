@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Suggest Update - Sky Teams Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body p-5">
+                <h2 class="card-title mb-4">Suggest Update for {{ team.name }}</h2>
+                <p class="text-muted">Submit a suggestion to update team information</p>
+                
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.field_name.id_for_label }}" class="form-label">Field to Update</label>
+                        {{ form.field_name }}
+                        {% if form.field_name.errors %}<small class="text-danger">{{ form.field_name.errors.0 }}</small>{% endif %}
+                        <small class="form-text text-muted">E.g., "description", "slack_channel", "repository_url"</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.old_value.id_for_label }}" class="form-label">Current Value</label>
+                        {{ form.old_value }}
+                        {% if form.old_value.errors %}<small class="text-danger">{{ form.old_value.errors.0 }}</small>{% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.new_value.id_for_label }}" class="form-label">Proposed Value</label>
+                        {{ form.new_value }}
+                        {% if form.new_value.errors %}<small class="text-danger">{{ form.new_value.errors.0 }}</small>{% endif %}
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'team_detail' team.id %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Submit Suggestion</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
